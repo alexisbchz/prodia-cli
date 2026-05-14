@@ -1,0 +1,8 @@
+/bin/
+/dist/
+/prodia
+/prodia-cli
+*.test
+*.out
+.env
+.DS_Store
