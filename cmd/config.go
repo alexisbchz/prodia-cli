@@ -7,8 +7,8 @@ import (
 
 	"github.com/urfave/cli/v3"
 
-	"github.com/prodialabs/prodia-cli/internal/config"
-	"github.com/prodialabs/prodia-cli/internal/ui"
+	"github.com/alexisbchz/prodia-cli/internal/config"
+	"github.com/alexisbchz/prodia-cli/internal/ui"
 )
 
 func configCommand() *cli.Command {

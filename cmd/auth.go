@@ -8,8 +8,8 @@ import (
 	"github.com/charmbracelet/huh"
 	"github.com/urfave/cli/v3"
 
-	"github.com/prodialabs/prodia-cli/internal/config"
-	"github.com/prodialabs/prodia-cli/internal/ui"
+	"github.com/alexisbchz/prodia-cli/internal/config"
+	"github.com/alexisbchz/prodia-cli/internal/ui"
 )
 
 func authCommand() *cli.Command {
@@ -52,7 +52,7 @@ func runAuthLogin(ctx context.Context, cmd *cli.Command) error {
 			huh.NewGroup(
 				huh.NewNote().
 					Title(ui.Title.Render("Sign in to Prodia")).
-					Description("Grab a v2 token from " + ui.Accent.Render("https://app.prodia.com/api") + "\nIt'll be stored at " + configPathHint()),
+					Description("Grab a v2 token from "+ui.Accent.Render("https://app.prodia.com/api")+"\nIt'll be stored at "+configPathHint()),
 				huh.NewInput().
 					Title("API token").
 					Prompt("› ").

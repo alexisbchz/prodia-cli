@@ -122,9 +122,9 @@ func New(token string, opts ...Option) *Client {
 // Option mutates a Client at construction time.
 type Option func(*Client)
 
-func WithBaseURL(u string) Option    { return func(c *Client) { c.BaseURL = u } }
-func WithMaxErrors(n int) Option     { return func(c *Client) { c.MaxErrors = n } }
-func WithMaxRetries(n int) Option    { return func(c *Client) { c.MaxRetries = n } }
+func WithBaseURL(u string) Option { return func(c *Client) { c.BaseURL = u } }
+func WithMaxErrors(n int) Option  { return func(c *Client) { c.MaxErrors = n } }
+func WithMaxRetries(n int) Option { return func(c *Client) { c.MaxRetries = n } }
 func WithHTTPClient(h *http.Client) Option {
 	return func(c *Client) {
 		if h != nil {
@@ -162,7 +162,7 @@ func (c *Client) Run(ctx context.Context, job Job, opts JobOptions) (*Response, 
 		req.Header.Set("Authorization", "Bearer "+c.Token)
 		req.Header.Set("Content-Type", contentType)
 		req.Header.Set("Accept", acceptHeader)
-		req.Header.Set("User-Agent", "prodia-cli/0.1 (+https://github.com/prodialabs/prodia-cli)")
+		req.Header.Set("User-Agent", "prodia-cli/0.1 (+https://github.com/alexisbchz/prodia-cli)")
 
 		var derr error
 		resp, derr = c.HTTP.Do(req)

@@ -17,9 +17,9 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/urfave/cli/v3"
 
-	"github.com/prodialabs/prodia-cli/internal/config"
-	"github.com/prodialabs/prodia-cli/internal/prodia"
-	"github.com/prodialabs/prodia-cli/internal/ui"
+	"github.com/alexisbchz/prodia-cli/internal/config"
+	"github.com/alexisbchz/prodia-cli/internal/prodia"
+	"github.com/alexisbchz/prodia-cli/internal/ui"
 )
 
 func generateCommand() *cli.Command {
@@ -87,9 +87,9 @@ func generateCommand() *cli.Command {
 				Value: prodia.DefaultMaxErrors,
 			},
 			&cli.BoolFlag{
-				Name:  "yes",
+				Name:    "yes",
 				Aliases: []string{"y"},
-				Usage: "skip interactive prompts; fail if required values are missing",
+				Usage:   "skip interactive prompts; fail if required values are missing",
 			},
 			&cli.BoolFlag{
 				Name:  "open",
@@ -207,6 +207,7 @@ type genParams struct {
 	Seed           int
 	HasSeed        bool
 	Output         string
+	OutputExplicit bool // user passed --output; don't overwrite the default based on modality
 	Accept         string
 	RawConfig      string
 	InputPaths     []string
@@ -220,6 +221,7 @@ func collectParams(cmd *cli.Command) (*genParams, error) {
 		Steps:          int(cmd.Int("steps")),
 		CFGScale:       cmd.Float64("cfg-scale"),
 		Output:         cmd.String("output"),
+		OutputExplicit: cmd.IsSet("output"),
 		Accept:         cmd.String("accept"),
 		RawConfig:      cmd.String("config"),
 		InputPaths:     cmd.StringSlice("input"),
@@ -265,17 +267,23 @@ func collectParams(cmd *cli.Command) (*genParams, error) {
 }
 
 func promptForm(p *genParams) error {
-	options := make([]huh.Option[string], 0, len(prodia.KnownJobTypes)+1)
-	for _, t := range prodia.KnownJobTypes {
-		options = append(options, huh.NewOption(t.Label+"  ("+t.Type+")", t.Type))
-	}
-	options = append(options, huh.NewOption("custom — type my own", "__custom"))
-
+	// Phase 1: pick the job type. We need to know this before the output
+	// field can list the right file extensions / default filename.
 	if p.Type == "" {
-		// Sensible default.
-		p.Type = "inference.flux-fast.schnell.txt2img.v2"
+		if err := promptType(p); err != nil {
+			return err
+		}
 	}
 
+	m := modalityFor(p.Type)
+
+	// If the user didn't explicitly pass --output, set the default to match
+	// the modality (e.g. out.mp4 for a video job, out.jpg for image).
+	if !p.OutputExplicit {
+		p.Output = defaultOutputFor(m)
+	}
+
+	// Phase 2: everything else — prompt, optional params, output.
 	stepsStr := ""
 	if p.Steps > 0 {
 		stepsStr = strconv.Itoa(p.Steps)
@@ -289,29 +297,10 @@ func promptForm(p *genParams) error {
 		cfgStr = strconv.FormatFloat(p.CFGScale, 'f', -1, 64)
 	}
 
-	customType := ""
+	exts := extensionsFor(m)
+	extHint := strings.Join(exts, " ")
 
 	form := huh.NewForm(
-		huh.NewGroup(
-			huh.NewSelect[string]().
-				Title("Job type").
-				Description("Pick a model. " + ui.Muted.Render("the API accepts any string — choose \"custom\" to type your own.")).
-				Options(options...).
-				Value(&p.Type),
-		),
-		huh.NewGroup(
-			huh.NewInput().
-				Title("Custom job type").
-				Prompt("› ").
-				Placeholder("e.g. inference.flux.dev.txt2img.v1").
-				Value(&customType).
-				Validate(func(s string) error {
-					if strings.TrimSpace(s) == "" {
-						return errors.New("required")
-					}
-					return nil
-				}),
-		).WithHideFunc(func() bool { return p.Type != "__custom" }),
 		huh.NewGroup(
 			huh.NewText().
 				Title("Prompt").
@@ -355,23 +344,15 @@ func promptForm(p *genParams) error {
 			huh.NewInput().
 				Title("Output path").
 				Prompt("› ").
-				Description("extension picks the format: .jpg .png .webp .mp4").
+				Description("extension picks the format: "+extHint).
 				Value(&p.Output).
-				Validate(func(s string) error {
-					if strings.TrimSpace(s) == "" {
-						return errors.New("required")
-					}
-					return nil
-				}),
+				Validate(validateOutputPath(exts)),
 		),
 	)
 	if err := form.Run(); err != nil {
 		return err
 	}
 
-	if p.Type == "__custom" {
-		p.Type = strings.TrimSpace(customType)
-	}
 	if stepsStr != "" {
 		p.Steps, _ = strconv.Atoi(stepsStr)
 	}
@@ -383,6 +364,105 @@ func promptForm(p *genParams) error {
 		p.HasSeed = true
 	}
 	return nil
+}
+
+// promptType runs the type-selection form (with optional custom-type input).
+// Split out from promptForm so the rest of the form can react to the choice.
+func promptType(p *genParams) error {
+	options := make([]huh.Option[string], 0, len(prodia.KnownJobTypes)+1)
+	for _, t := range prodia.KnownJobTypes {
+		options = append(options, huh.NewOption(t.Label+"  ("+t.Type+")", t.Type))
+	}
+	options = append(options, huh.NewOption("custom — type my own", "__custom"))
+
+	// Sensible default highlight.
+	p.Type = "inference.flux-fast.schnell.txt2img.v2"
+	customType := ""
+
+	err := huh.NewForm(
+		huh.NewGroup(
+			huh.NewSelect[string]().
+				Title("Job type").
+				Description("Pick a model. "+ui.Muted.Render("the API accepts any string — choose \"custom\" to type your own.")).
+				Options(options...).
+				Value(&p.Type),
+		),
+		huh.NewGroup(
+			huh.NewInput().
+				Title("Custom job type").
+				Prompt("› ").
+				Placeholder("e.g. inference.flux.dev.txt2img.v1").
+				Value(&customType).
+				Validate(func(s string) error {
+					if strings.TrimSpace(s) == "" {
+						return errors.New("required")
+					}
+					return nil
+				}),
+		).WithHideFunc(func() bool { return p.Type != "__custom" }),
+	).Run()
+	if err != nil {
+		return err
+	}
+	if p.Type == "__custom" {
+		p.Type = strings.TrimSpace(customType)
+	}
+	return nil
+}
+
+// modalityFor classifies a Prodia job type as "image" or "video" based on
+// substrings in the type string. Unknown types fall back to "image" — that's
+// the dominant modality and lets users with custom types still pick a sane
+// output extension.
+func modalityFor(jobType string) string {
+	t := strings.ToLower(jobType)
+	switch {
+	case strings.Contains(t, "txt2vid"),
+		strings.Contains(t, "img2vid"),
+		strings.Contains(t, "vid2vid"):
+		return "video"
+	default:
+		return "image"
+	}
+}
+
+func extensionsFor(modality string) []string {
+	switch modality {
+	case "video":
+		return []string{".mp4"}
+	default:
+		return []string{".jpg", ".jpeg", ".png", ".webp"}
+	}
+}
+
+func defaultOutputFor(modality string) string {
+	if modality == "video" {
+		return "out.mp4"
+	}
+	return "out.jpg"
+}
+
+func validateOutputPath(allowed []string) func(string) error {
+	return func(s string) error {
+		s = strings.TrimSpace(s)
+		if s == "" {
+			return errors.New("required")
+		}
+		// `-` means write to stdout — bypass extension checking.
+		if s == "-" {
+			return nil
+		}
+		ext := strings.ToLower(filepath.Ext(s))
+		if ext == "" {
+			return fmt.Errorf("missing extension — try one of %s", strings.Join(allowed, " "))
+		}
+		for _, a := range allowed {
+			if ext == a {
+				return nil
+			}
+		}
+		return fmt.Errorf("%s isn't valid here — expected %s", ext, strings.Join(allowed, " "))
+	}
 }
 
 func optionalInt(min, max int, name string) func(string) error {

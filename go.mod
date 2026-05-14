@@ -1,4 +1,4 @@
-module github.com/prodialabs/prodia-cli
+module github.com/alexisbchz/prodia-cli
 
 go 1.26.3
 

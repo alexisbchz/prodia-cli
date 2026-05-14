@@ -3,7 +3,7 @@
 #
 # prodia-cli installer
 #
-#   curl -fsSL https://raw.githubusercontent.com/prodialabs/prodia-cli/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/alexisbchz/prodia-cli/main/install.sh | sh
 #
 # Inspired by the Amp CLI installer (https://ampcode.com/install.sh).
 #
@@ -20,7 +20,7 @@ set -eu
 # configuration
 # ---------------------------------------------------------------------------
 
-REPO="prodialabs/prodia-cli"
+REPO="alexisbchz/prodia-cli"
 BIN="prodia"
 PRODIA_HOME=${PRODIA_HOME:-"$HOME/.prodia"}
 INSTALL_DIR="$PRODIA_HOME/bin"

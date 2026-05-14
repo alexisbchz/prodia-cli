@@ -1,5 +1,5 @@
 BINARY  := prodia
-PKG     := github.com/prodialabs/prodia-cli
+PKG     := github.com/alexisbchz/prodia-cli
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X $(PKG)/cmd.Version=$(VERSION)
 GO      ?= go
@@ -63,4 +63,4 @@ tag:
 	@if [ -n "$$(git status --porcelain)" ]; then echo "working tree is dirty — commit first"; exit 1; fi
 	git tag -a v$(V) -m "release v$(V)"
 	git push origin v$(V)
-	@echo "pushed v$(V) — watch https://github.com/prodialabs/prodia-cli/actions"
+	@echo "pushed v$(V) — watch https://github.com/alexisbchz/prodia-cli/actions"

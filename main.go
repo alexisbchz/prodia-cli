@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/prodialabs/prodia-cli/cmd"
+	"github.com/alexisbchz/prodia-cli/cmd"
 )
 
 func main() {

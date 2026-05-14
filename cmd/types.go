@@ -9,8 +9,8 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/urfave/cli/v3"
 
-	"github.com/prodialabs/prodia-cli/internal/prodia"
-	"github.com/prodialabs/prodia-cli/internal/ui"
+	"github.com/alexisbchz/prodia-cli/internal/prodia"
+	"github.com/alexisbchz/prodia-cli/internal/ui"
 )
 
 func typesCommand() *cli.Command {

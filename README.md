@@ -1,7 +1,7 @@
 # prodia
 
-[![CI](https://github.com/prodialabs/prodia-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/prodialabs/prodia-cli/actions/workflows/ci.yml)
-[![Release](https://github.com/prodialabs/prodia-cli/actions/workflows/release.yml/badge.svg)](https://github.com/prodialabs/prodia-cli/actions/workflows/release.yml)
+[![CI](https://github.com/alexisbchz/prodia-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/alexisbchz/prodia-cli/actions/workflows/ci.yml)
+[![Release](https://github.com/alexisbchz/prodia-cli/actions/workflows/release.yml/badge.svg)](https://github.com/alexisbchz/prodia-cli/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
 A friendly terminal client for [Prodia](https://prodia.com)'s v2 image-generation API.
@@ -20,7 +20,7 @@ Go port of the official [`prodia-js`](https://github.com/prodialabs/prodia-js) l
 ### with curl
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/prodialabs/prodia-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/alexisbchz/prodia-cli/main/install.sh | sh
 ```
 
 Downloads the right prebuilt binary for your platform from the latest GitHub release, verifies the SHA-256 against `checksums.txt`, drops it in `~/.prodia/bin`, and wires it onto your `PATH` (preferring a symlink in `~/.local/bin`, falling back to your shell profile). See [`install.sh`](./install.sh) for the script itself.
@@ -37,13 +37,13 @@ Environment knobs:
 ### with Go
 
 ```sh
-go install github.com/prodialabs/prodia-cli@latest
+go install github.com/alexisbchz/prodia-cli@latest
 ```
 
 …or from a checkout:
 
 ```sh
-git clone https://github.com/prodialabs/prodia-cli && cd prodia-cli
+git clone https://github.com/alexisbchz/prodia-cli && cd prodia-cli
 make build && ./bin/prodia --help
 ```
 
